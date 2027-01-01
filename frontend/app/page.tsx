@@ -47,7 +47,7 @@ export default function Home() {
             <Load q={counts}>{(c) => <KV rows={[["Відкриті справи", <Link key="a" className="link" href="/cases">{c.cases_open}</Link>], ["Доказів прийнято", c.evidence], ["Знайдено гаманців", <Link key="b" className="link" href="/wallets">{c.wallets}</Link>], ["Активів", <Link key="c" className="link" href="/assets">{c.assets}, володіння доведено: {c.assets_verified}</Link>], ["Транзакції в роботі", <Link key="d" className="link" href="/transactions">{c.tx_pending}</Link>], ["Фонові завдання", c.jobs_active]]} />}</Load>
           </Panel>
           <Panel title="З'єднання" aside={<Link className="link" href="/settings">Докладно</Link>}>
-            <Load q={status}>{(s) => <KV rows={[service("Bitcoin Core", s.core), service("Esplora", s.esplora), service("PostgreSQL", s.postgres), service("Redis", s.redis), service("Фоновий процес", s.worker), ["Помічник ШІ", s.ai.ok ? <State tone="info">налаштовано: {s.ai.model}</State> : <State tone="mute">{s.ai.error}</State>]]} />}</Load>
+            <Load q={status}>{(s) => <KV rows={[service("Bitcoin Core", s.core), service("Esplora", s.esplora), service("PostgreSQL", s.postgres), service("Redis", s.redis), service("Фоновий процес", s.worker)]} />}</Load>
           </Panel>
         </div>
       </div>

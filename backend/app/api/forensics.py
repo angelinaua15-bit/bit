@@ -141,7 +141,7 @@ class RecordIn(BaseModel):
 
 @router.post("/cases/{cid}/records", status_code=201)
 async def add_record(cid: UUID, body: RecordIn, db: DB, ip: IP, user: User = Depends(analyst)):
-    from ..ai.redact import find_secret
+    from ..secret_guard import find_secret
 
     c = await get_case(db, cid, write=True)
     if what := find_secret(body.summary):

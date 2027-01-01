@@ -8,9 +8,6 @@ export function ResearchActions({ kind, id }: { kind: "address" | "tx"; id: stri
   const router = useRouter(), { me } = useMe();
   if (!can(me, "analyst")) return null;
   return (
-    <>
-      <Action run={async () => { const c = await api.post<{ id: string }>("/ai/conversations", { subject_kind: kind, subject_ref: id }); router.push(`/ai?c=${c.id}`); }}>Запитати ШІ</Action>
-      <Action className="btn-main" run={async () => { const r = await api.post<{ id: string }>("/reports", { kind, subject: id }); router.push(`/reports/${r.id}`); }}>Створити звіт</Action>
-    </>
+    <Action className="btn-main" run={async () => { const r = await api.post<{ id: string }>("/reports", { kind, subject: id }); router.push(`/reports/${r.id}`); }}>Створити звіт</Action>
   );
 }

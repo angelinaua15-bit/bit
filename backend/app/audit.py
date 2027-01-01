@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import select, text
@@ -52,10 +51,3 @@ async def verify_chain(db: AsyncSession) -> dict:
             return {"ok": False, "checked": count, "broken_at": e.id}
         prev, count = e.hash, count + 1
     return {"ok": True, "checked": count, "head": prev}
-
-
-def parse_uuid(value: str) -> uuid.UUID | None:
-    try:
-        return uuid.UUID(value)
-    except ValueError:
-        return None

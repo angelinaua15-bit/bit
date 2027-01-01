@@ -22,30 +22,10 @@ export default function Settings() {
           <p className="mt-4 text-sm text-soft">Ці параметри змінюються у файлі .env на сервері й діють після перезапуску.</p>
         </>}</Load>
       </Panel>
-      {me.role === "admin" && <AiSettings changed={() => void s.mutate()} />}
       <Security />
       {me.role === "admin" && <Users />}
     </Page>
   );
-}
-
-interface Ai { provider: "anthropic" | "openai" | null; model: string | null; base_url: string; has_key: boolean; origin: Record<string, string | null>; problem: string | null }
-function AiSettings({ changed }: { changed: () => void }) {
-  const q = useApi<Ai>("/settings/ai"), [test, setTest] = useState<string>(), [prov, setProv] = useState<string>();
-  return <Panel title="Помічник ШІ"><Load q={q}>{(a) => {
-    const p = prov ?? a.provider ?? "anthropic", custom = a.base_url && !["https://api.anthropic.com", "https://api.openai.com/v1"].includes(a.base_url) ? a.base_url : "";
-    return <div className="max-w-xl space-y-5">
-      {a.origin.ai_api_key === "broken" && <Notice tone="bad" title="Збережений ключ не розшифровується">Схоже, змінився MASTER_KEY. Введіть ключ API ще раз.</Notice>}
-      <Form label="Зберегти" done="Збережено" submit={async (f) => { const key = String(f.get("key")); await api.put("/settings/ai", { provider: p, model: f.get("model") || null, base_url: f.get("base_url") || null, api_key: key || null }); setTest(undefined); await q.mutate(); changed(); }}>
-        <Field label="Сервіс"><select className="field" value={p} onChange={(e) => setProv(e.target.value)}><option value="anthropic">Claude API (Anthropic)</option><option value="openai">OpenAI або сумісний сервіс, зокрема локальна Ollama</option></select></Field>
-        <Field label="Модель" hint={p === "anthropic" ? "Порожнє поле означає claude-sonnet-5-6" : "Назва моделі обов'язкова. Вона має підтримувати JSON Schema."}><input name="model" className="field hash" key={p} defaultValue={p === a.provider ? a.model ?? "" : ""} required={p === "openai"} /></Field>
-        <Field label="Ключ API" hint={a.has_key ? "Ключ збережено. Лишіть поле порожнім, щоб не змінювати." : "Зберігається зашифрованим і ніколи не показується."}><input name="key" type="password" className="field hash" autoComplete="off" placeholder={a.has_key ? "••••••••••••" : ""} /></Field>
-        <Field label="Адреса сервісу" hint="Потрібна лише для власного або локального сервісу. Ollama на цьому Mac: http://host.docker.internal:11434/v1"><input name="base_url" type="url" className="field hash" key={p + custom} defaultValue={p === a.provider ? custom : ""} /></Field>
-      </Form>
-      {a.problem ? <State tone="warn">{a.problem}</State> : <div className="flex flex-wrap items-center gap-3"><Action run={async () => { const r = await api.post<{ answer: string; model: string }>("/settings/ai/test"); setTest(`${r.model}: ${r.answer}`); }}>Перевірити справжнім запитом</Action><Action className="btn-danger" run={async () => { await api.del("/settings/ai"); await q.mutate(); changed(); }}>Видалити збережене</Action></div>}
-      {test && <Notice tone="good" title="Сервіс відповів">{test}</Notice>}
-    </div>;
-  }}</Load></Panel>;
 }
 
 function Security() {

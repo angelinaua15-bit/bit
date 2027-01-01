@@ -50,8 +50,8 @@ export function useApi<T>(path: string | null, opts?: SWRConfiguration<T, ApiErr
 
 export type Role = "admin" | "analyst" | "auditor";
 export interface Me { id: string; email: string; name: string; role: Role; totp_enabled: boolean; is_active: boolean; last_login_at: string | null; created_at: string }
-export interface Check { ok: boolean | null; error?: string; ms?: number; height?: number; version?: string; host?: string; peers?: number; progress?: number; synced?: boolean; txindex?: boolean; blockfilter?: boolean; pruned?: boolean; provider?: string; model?: string; seen_seconds_ago?: number }
-export interface Status { network: string; mode: string; postgres: Check; redis: Check; worker: Check; core: Check; esplora: Check; ai: Check; broadcast_enabled: boolean; second_approver: boolean; max_upload_mb: number }
+export interface Check { ok: boolean | null; error?: string; ms?: number; height?: number; version?: string; host?: string; peers?: number; progress?: number; synced?: boolean; txindex?: boolean; blockfilter?: boolean; pruned?: boolean; seen_seconds_ago?: number }
+export interface Status { network: string; mode: string; postgres: Check; redis: Check; worker: Check; core: Check; esplora: Check; broadcast_enabled: boolean; second_approver: boolean; max_upload_mb: number }
 export interface Fact { text: string; ref: string | null }
 export interface Assumption { text: string; confidence: "low" | "medium" | "high"; basis: string }
 export interface Block { hash: string; height: number; time: number; tx_count: number; size: number; weight: number; previous: string | null; next: string | null; difficulty: number; merkle_root: string; nonce: number; bits: string; version: number; source: string }

@@ -165,7 +165,7 @@ class SignedIn(BaseModel):
 
 @router.post("/transactions/{tid}/signed")
 async def signed(tid: UUID, body: SignedIn, db: DB, ip: IP, user: User = Depends(analyst)):
-    from ..ai.redact import find_secret
+    from ..secret_guard import find_secret
 
     t = await _get(db, tid, True)
     if t.status != "approved":

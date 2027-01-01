@@ -68,14 +68,6 @@ class AuditEvent(Base):
     __table_args__ = (Index("ix_audit_object", "object_type", "object_id"),)
 
 
-class AppSetting(Base):
-    __tablename__ = "app_settings"
-    key: Mapped[str] = mapped_column(String(64), primary_key=True)
-    value: Mapped[bytes] = mapped_column(LargeBinary)  # зашифровано
-    updated_at: Mapped[datetime] = ts()
-    updated_by: Mapped[uuid.UUID | None] = fk("users.id")
-
-
 class Lookup(Base):
     """Історія досліджень: що шукали, звідки прийшли дані, що показав підсумок."""
 
@@ -261,27 +253,6 @@ class TxDraft(Base):
     broadcast_at: Mapped[datetime | None] = ts(True)
     reject_reason: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID] = fk("users.id", False)
-    created_at: Mapped[datetime] = ts()
-
-
-class AiConversation(Base):
-    __tablename__ = "ai_conversations"
-    id: Mapped[uuid.UUID] = pk()
-    user_id: Mapped[uuid.UUID] = fk("users.id", False)
-    title: Mapped[str] = mapped_column(String(200))
-    subject_kind: Mapped[str | None] = mapped_column(String(16))
-    subject_ref: Mapped[str | None] = mapped_column(String(128))
-    created_at: Mapped[datetime] = ts()
-
-
-class AiMessage(Base):
-    __tablename__ = "ai_messages"
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    conversation_id: Mapped[uuid.UUID] = fk("ai_conversations.id", False, ondelete="CASCADE")
-    role: Mapped[str] = mapped_column(String(16))
-    content: Mapped[str] = mapped_column(Text)
-    data: Mapped[dict | None] = mapped_column(JSONB)
-    model: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = ts()
 
 

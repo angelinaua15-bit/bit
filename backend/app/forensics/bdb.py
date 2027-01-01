@@ -7,7 +7,6 @@
 import struct
 from dataclasses import dataclass, field
 
-BTREE_MAGIC = 0x00053162
 P_OVERFLOW, P_LBTREE, P_BTREEMETA = 7, 5, 9
 
 
@@ -15,12 +14,10 @@ P_OVERFLOW, P_LBTREE, P_BTREEMETA = 7, 5, 9
 class BdbFile:
     page_size: int
     version: int
-    endian: str
     pages: int
     last_page: int
     records: list[tuple[bytes, bytes]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
-    leaf_pages: int = 0
     unflushed: bool = False
 
 
@@ -34,7 +31,7 @@ def parse(data: bytes, max_records: int = 2_000_000) -> BdbFile:
     if page_size < 512 or page_size > 65536 or page_size & (page_size - 1):
         raise ValueError("Недійсний розмір сторінки BDB")
     last_page = struct.unpack(en + "I", data[32:36])[0]
-    f = BdbFile(page_size, version, en, len(data) // page_size, last_page)
+    f = BdbFile(page_size, version, len(data) // page_size, last_page)
     if data[24]:
         f.problems.append("База використовує власне шифрування BDB: записи прочитати неможливо")
         return f
@@ -46,7 +43,7 @@ def parse(data: bytes, max_records: int = 2_000_000) -> BdbFile:
     bad_numbers = bad_pages = 0
     for n in range(f.pages):
         page = data[n * page_size : (n + 1) * page_size]
-        lsn_file, lsn_off, pgno = struct.unpack(en + "III", page[:12])
+        lsn_file, _, pgno = struct.unpack(en + "III", page[:12])
         kind = page[25]
         if pgno != n and any(page[:26]):
             bad_numbers += 1
@@ -56,7 +53,6 @@ def parse(data: bytes, max_records: int = 2_000_000) -> BdbFile:
             f.unflushed = True
         if kind != P_LBTREE:
             continue
-        f.leaf_pages += 1
         try:
             f.records += _leaf(data, page, page_size, en, f.pages)
         except (struct.error, ValueError, IndexError):

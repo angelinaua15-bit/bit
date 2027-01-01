@@ -5,7 +5,7 @@ import { dateTime, nf } from "@/lib/format";
 import { Action, Empty, Load, Notice, Page, Pager, Panel, Scroll } from "@/components/ui";
 
 interface Ev { id: number; at: string; actor: string; action: string; object_type: string | null; object_id: string | null; details: Record<string, unknown>; ip: string | null; hash: string }
-const GROUPS: [string, string][] = [["", "Усі дії"], ["auth", "Вхід"], ["evidence", "Докази"], ["case", "Справи"], ["authorization", "Повноваження"], ["ownership", "Доказ володіння"], ["asset", "Активи"], ["tx", "Перекази"], ["ai", "ШІ"], ["report", "Звіти"], ["settings", "Налаштування"], ["user", "Користувачі"]];
+const GROUPS: [string, string][] = [["", "Усі дії"], ["auth", "Вхід"], ["evidence", "Докази"], ["case", "Справи"], ["authorization", "Повноваження"], ["ownership", "Доказ володіння"], ["asset", "Активи"], ["tx", "Перекази"], ["report", "Звіти"], ["user", "Користувачі"]];
 
 export default function Audit() {
   const [f, setF] = useState({ action: "", actor: "" }), [offset, setOffset] = useState(0), [v, setV] = useState<{ ok: boolean; checked: number; broken_at?: number }>();

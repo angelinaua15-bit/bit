@@ -80,7 +80,7 @@ def test_01_setup_and_auth():
     err(httpx.post(URL + "/api/v1/auth/login", json={"email": "admin@example.com", "password": "nope"}, trust_env=False), 401, "bad_credentials")
     st = ok(http.get("/status"))
     assert st["postgres"]["ok"] and st["redis"]["ok"] and st["worker"]["ok"] and st["core"]["ok"], st
-    assert st["ai"]["ok"] is None
+    assert http.get("/ai/conversations").status_code == 404
 
 
 def test_02_node_fixture():
@@ -319,11 +319,6 @@ def test_10_reports():
             open(f"{out}/{kind}.pdf", "wb").write(pdf.content)
         assert http.get(f"/reports/{r['id']}/export", params={"format": "csv"}).status_code == 200
         assert http.get(f"/reports/{r['id']}/export", params={"format": "json"}).json()["sha256"] == r["sha256"]
-
-
-def test_11_ai_is_honest_without_key():
-    c = ok(http.post("/ai/conversations", json={}), 201)
-    err(http.post(f"/ai/conversations/{c['id']}/messages", json={"content": "привіт"}), 503, "unavailable")
 
 
 def test_12_roles_and_audit():

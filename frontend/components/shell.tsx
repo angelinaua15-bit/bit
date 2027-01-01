@@ -12,7 +12,7 @@ export const can = (me: Me, role: Role) => ({ auditor: 0, analyst: 1, admin: 2 }
 export const useStatus = () => useApi<Status>("/status", { refreshInterval: 20_000, dedupingInterval: 5_000 });
 
 const NAV: [string, [string, string][]][] = [
-  ["Дослідження", [["/", "Огляд"], ["/research", "Історія та порівняння"], ["/ai", "Помічник ШІ"]]],
+  ["Дослідження", [["/", "Огляд"], ["/research", "Історія та порівняння"]]],
   ["Відновлення", [["/cases", "Справи й докази"], ["/wallets", "Гаманці"], ["/clients", "Клієнти"]]],
   ["Активи", [["/assets", "Реєстр активів"], ["/transactions", "Транзакції"]]],
   ["Контроль", [["/reports", "Звіти"], ["/audit", "Журнал аудиту"], ["/settings", "Налаштування"]]],

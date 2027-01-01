@@ -1,4 +1,4 @@
-"""Не пропускає секрети до зовнішнього ШІ: повідомлення з ними блокується, а не «очищується» мовчки."""
+"""Не дає зберегти приватний ключ або seed-фразу, якщо їх випадково вставили в текстове поле."""
 
 import re
 
@@ -32,8 +32,3 @@ def find_secret(text: str) -> str | None:
     if re.search(r"\bprivate[ _-]?key\b\s*[:=]|приватн\w+ ключ\s*[:=]", text, re.I) and _HEX.search(text):
         return "приватний ключ у hex"
     return None
-
-
-def hex_tokens(text: str) -> list[str]:
-    """64-значні hex-рядки: це може бути txid, але може бути й приватний ключ, тож кожен звіряється з ланцюгом."""
-    return list(dict.fromkeys(t.lower() for t in _HEX.findall(text)))

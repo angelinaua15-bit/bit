@@ -5,7 +5,6 @@ import time
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select, text
 
-from ..ai.research import load_config
 from ..cache import get_redis
 from ..chain.service import get_chain
 from ..config import get_settings
@@ -63,7 +62,7 @@ async def ready(response: Response):
 
 
 @router.get("/status")
-async def status(db: DB, _: User = Depends(current_user)):
+async def status(_: User = Depends(current_user)):
     chain, s = get_chain(), get_settings()
     off = {"ok": None, "error": "Не налаштовано"}
 
@@ -76,9 +75,7 @@ async def status(db: DB, _: User = Depends(current_user)):
     )
     if core.get("ok") and core["chain"] != s.bitcoin_network:
         core = core | {"ok": False, "error": f"Вузол працює в мережі {core['chain']}, а платформа налаштована на {s.bitcoin_network}"}
-    cfg, _origin = await load_config(db)
-    ai = {"ok": None, "error": cfg.problem} if cfg.problem else {"ok": True, "configured": True, "provider": cfg.provider, "model": cfg.model}
-    return {"network": s.bitcoin_network, "mode": s.chain_backend, "postgres": pg, "redis": rd, "worker": wk, "core": core, "esplora": esp, "ai": ai,
+    return {"network": s.bitcoin_network, "mode": s.chain_backend, "postgres": pg, "redis": rd, "worker": wk, "core": core, "esplora": esp,
             "broadcast_enabled": s.tx_broadcast_enabled, "second_approver": s.tx_require_second_approver, "max_upload_mb": s.max_upload_mb}
 
 

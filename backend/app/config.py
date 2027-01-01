@@ -9,13 +9,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
-    environment: Literal["development", "production"] = "production"
     log_level: str = "INFO"
 
     database_url: str
     redis_url: str = "redis://redis:6379/0"
 
-    # 32 випадкові байти у hex: шифрування доказів, TOTP-секретів і ключа ШІ.
+    # 32 випадкові байти у hex: шифрування доказів і TOTP-секретів.
     master_key: str
     # Одноразовий код для створення першого адміністратора.
     setup_token: str
@@ -37,12 +36,6 @@ class Settings(BaseSettings):
     data_dir: Path = Path("/data")
     inbox_dir: Path = Path("/evidence-inbox")
     max_upload_mb: int = Field(default=256, ge=1, le=2048)
-
-    ai_provider: Literal["anthropic", "openai"] | None = None
-    ai_api_key: str | None = None
-    ai_model: str | None = None
-    ai_base_url: str | None = None
-    ai_max_tokens: int = 4096
 
     tx_require_second_approver: bool = False
     tx_broadcast_enabled: bool = True

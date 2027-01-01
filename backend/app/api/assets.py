@@ -164,7 +164,7 @@ class SignatureIn(BaseModel):
 
 @router.post("/proofs/{pid}/verify")
 async def verify(pid: UUID, body: SignatureIn, db: DB, ip: IP, user: User = Depends(analyst)):
-    from ..ai.redact import find_secret
+    from ..secret_guard import find_secret
 
     p = await db.get(OwnershipProof, pid, with_for_update=True)
     if not p:

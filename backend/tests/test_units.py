@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from app.ai.redact import find_secret
 from app.chain import analysis as an
 from app.chain.address import detect, from_script, to_script
 from app.errors import AppError
 from app.forensics import signatures, wallets
+from app.secret_guard import find_secret
 from app.vault import CHUNK, EncryptedWriter, VaultError, read_encrypted, seal, unseal
 from app.wallet.message import verify
 from app.wallet.psbt import plan
@@ -124,48 +124,6 @@ def test_core_endpoint_errors_are_readable(monkeypatch):
     with pytest.raises(AppError) as e:
         asyncio.run(CoreRpc().call("getblockcount"))
     assert e.value.status == 503
-
-
-class TestAiAdapters:
-    """Контракт HTTP: форма запиту й розбір відповіді. Справжній сервіс тут не викликається."""
-
-    GOOD = {"answer": "Відповідь", "facts": [{"text": "ф", "refs": ["ab" * 32, "cd" * 32]}], "assumptions": [{"text": "п", "confidence": "low", "basis": "б"}], "unknowns": []}
-
-    def call(self, monkeypatch, provider, status, body, key="k"):
-        import httpx
-
-        from app.ai import client as ai
-
-        seen = {}
-
-        def handler(req):
-            seen.update(url=str(req.url), headers=dict(req.headers), body=json.loads(req.content))
-            return httpx.Response(status, json=body)
-
-        real = httpx.AsyncClient
-        monkeypatch.setattr(ai.httpx, "AsyncClient", lambda **k: real(transport=httpx.MockTransport(handler)))
-        cfg = ai.AiConfig(provider, key, None if provider == "anthropic" else "m", None, 1000)
-        return asyncio.run(ai.ask(cfg, "s", [{"role": "user", "content": "q"}])), seen
-
-    def test_anthropic(self, monkeypatch):
-        from app.ai.research import check_refs
-
-        body = {"model": "claude-sonnet-5-6", "stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(self.GOOD)}], "usage": {"input_tokens": 5, "output_tokens": 7}}
-        (out, meta), seen = self.call(monkeypatch, "anthropic", 200, body)
-        assert seen["url"] == "https://api.anthropic.com/v1/messages" and seen["headers"]["x-api-key"] == "k" and seen["headers"]["anthropic-version"]
-        assert seen["body"]["output_config"]["format"]["type"] == "json_schema" and "temperature" not in seen["body"]
-        assert meta["usage"] == {"input": 5, "output": 7}
-        check_refs(out, [{"txid": "ab" * 32}])
-        assert [r["verified"] for r in out["facts"][0]["refs"]] == [True, False] and not out["facts"][0]["verified"]
-
-    def test_openai_compatible(self, monkeypatch):
-        (out, _), seen = self.call(monkeypatch, "openai", 200, {"choices": [{"message": {"content": json.dumps(self.GOOD)}}]})
-        assert out["answer"] == "Відповідь" and seen["url"].endswith("/v1/chat/completions") and seen["body"]["messages"][0]["role"] == "system"
-
-    @pytest.mark.parametrize("status,body", [(401, {"error": {"message": "invalid x-api-key"}}), (200, {"stop_reason": "max_tokens", "content": []}), (200, {"content": [{"type": "text", "text": "не JSON"}], "usage": {"input_tokens": 1, "output_tokens": 1}})])
-    def test_failures_are_reported(self, monkeypatch, status, body):
-        with pytest.raises(AppError):
-            self.call(monkeypatch, "anthropic", status, body)
 
 
 def test_esplora_parses_real_response():
