@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #0a0726;
+  --color-surface: #110d38;
+  --color-raised: #1b1656;
+  --color-line: #2c2673;
+  --color-brand: #2700ee;
+  --color-volt: #6a78ff;
+  --color-ice: #e6e7ff;
+  --color-soft: #aeaedb;
+  --color-gold: #f0b43c;
+  --color-amber: #c98500;
+  --color-good: #43d6a0;
+  --color-bad: #ff7a7a;
+  --font-display: "Unbounded Variable", "Onest Variable", sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-ground); }
+  body { @apply bg-ground font-sans text-[15px] leading-relaxed text-ice antialiased; }
+  h1 { @apply font-display text-xl font-medium leading-snug sm:text-2xl; text-wrap: balance; }
+  h2 { @apply text-lg font-semibold leading-snug; }
+  h3 { @apply font-semibold; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+  ::selection { background: var(--color-brand); color: white; }
+  input[type="checkbox"] { accent-color: var(--color-volt); @apply size-4; }
+}
+
+@layer components {
+  .field { @apply w-full rounded-md border border-line bg-ground px-3 py-2 text-ice placeholder:text-soft/60 focus:border-volt focus:outline-none; }
+  .btn-main, .btn-quiet, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-50; }
+  .btn-main { @apply bg-brand text-white hover:bg-[#3d1bff]; }
+  .btn-quiet { @apply border border-line text-ice hover:border-volt hover:bg-raised; }
+  .btn-danger { @apply border border-bad/50 text-bad hover:bg-bad/10; }
+  .link { @apply text-[#a3adff] underline decoration-volt/40 underline-offset-4 hover:decoration-volt; }
+  .hash { @apply font-mono text-[0.86em]; }
+  .tbl { @apply w-full text-left text-sm; }
+  .tbl th { @apply border-b border-line py-2 pr-4 font-medium text-soft whitespace-nowrap; }
+  .tbl td { @apply border-b border-line/50 py-2.5 pr-4 align-top; }
+  .tbl .num { @apply text-right tabular-nums whitespace-nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

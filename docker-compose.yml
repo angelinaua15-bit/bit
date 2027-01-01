@@ -1,0 +1,112 @@
+name: lost-bitcoin-research
+
+x-backend: &backend
+  build: ./backend
+  image: lbr-backend
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgresql+asyncpg://lbr:${POSTGRES_PASSWORD:?Запустіть ./start.sh, щоб створити .env}@postgres:5432/lbr
+    REDIS_URL: redis://redis:6379/0
+    DATA_DIR: /data
+    INBOX_DIR: /evidence-inbox
+  volumes:
+    - evidence:/data
+    - ${EVIDENCE_INBOX:-./evidence-inbox}:/evidence-inbox:ro
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lbr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Запустіть ./start.sh, щоб створити .env}
+      POSTGRES_DB: lbr
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U lbr"], interval: 5s, timeout: 3s, retries: 20 }
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis,sys; sys.exit(0 if redis.from_url(os.environ['REDIS_URL']).get('lbr:worker:heartbeat') else 1)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    image: lbr-frontend
+    depends_on:
+      backend: { condition: service_healthy }
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    logging: *logging
+
+  # Власний вузол: docker compose --profile node up -d. Повний ланцюг займає сотні гігабайтів.
+  bitcoind:
+    image: bitcoin/bitcoin:29
+    profiles: [node]
+    command:
+      - -server=1
+      - -txindex=1
+      - -blockfilterindex=1
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=172.16.0.0/12
+      - -rpcallowip=192.168.0.0/16
+      - -rpcuser=${BITCOIN_RPC_USER:-lbr}
+      - -rpcpassword=${BITCOIN_RPC_PASSWORD:-}
+      - -disablewallet=1
+    volumes: ["${BITCOIN_DATA:-bitcoin}:/home/bitcoin/.bitcoin"]
+    stop_grace_period: 5m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  postgres:
+  redis:
+  evidence:
+  bitcoin:
