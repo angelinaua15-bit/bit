@@ -7,8 +7,8 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.13", cache: pip }
       - run: pip install -r backend/requirements.lock pytest ruff
       - run: ruff check . && pytest -q
@@ -21,8 +21,8 @@ jobs:
     timeout-minutes: 30
     env: { COMPOSE_FILE: "docker-compose.yml:docker-compose.regtest.yml", COMPOSE_PROJECT_NAME: lbr-test }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.13", cache: pip }
       - run: pip install -r backend/requirements.lock pytest
       - run: mkdir -p .regtest-backup && chmod 777 .regtest-backup
@@ -31,9 +31,9 @@ jobs:
       - name: Наскрізні тести через інтерфейсний порт і справжній Bitcoin Core
         working-directory: backend
         run: |
-          export LBR_SETUP_TOKEN=$(sed -n 's/^SETUP_TOKEN=//p' ../.env)
-          export LBR_URL=http://127.0.0.1:3000 LBR_NODE_BACKUP=/backup LBR_BACKUP_READ=$PWD/../.regtest-backup
-          sudo -E env "PATH=$PATH" python -m pytest -q -x -m integration
+          # sudo потрібен, щоб прочитати копії гаманців, які створив користувач контейнера з вузлом
+          sudo env "PATH=$PATH" "LBR_SETUP_TOKEN=$(sed -n 's/^SETUP_TOKEN=//p' ../.env)" LBR_URL=http://127.0.0.1:3000 \
+            LBR_NODE_BACKUP=/backup "LBR_BACKUP_READ=$PWD/../.regtest-backup" python -m pytest -q -x -m integration
       - name: Дані переживають перезапуск
         run: |
           docker compose restart && docker compose up -d --wait

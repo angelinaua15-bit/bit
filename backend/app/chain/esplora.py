@@ -45,9 +45,12 @@ class Esplora:
             if "too many" in r.text.lower():
                 raise AppError("Адреса має забагато записів для публічного API", 422, "too_many")
             raise NotFound(missing)
-        if r.status_code != 200:
+        if not r.is_success:  # mempool.space для кешованих даних відповідає 203
             raise Unavailable(f"{self.host} відповів кодом {r.status_code}")
-        return r.json() if "json" in r.headers.get("content-type", "") else r.text
+        try:
+            return r.json() if "json" in r.headers.get("content-type", "") else r.text
+        except ValueError as exc:
+            raise Unavailable(f"{self.host} повернув пошкоджену відповідь") from exc
 
     async def status(self) -> dict:
         h = int(await self._get("/blocks/tip/height"))
@@ -156,6 +159,6 @@ class Esplora:
             r = await self._http.post(self.base + "/tx", content=raw)
         except httpx.HTTPError as exc:
             raise Unavailable(f"Немає з'єднання з {self.host}. Перевірте txid, перш ніж надсилати повторно") from exc
-        if r.status_code != 200:
+        if not r.is_success:
             raise AppError(f"Мережа відхилила транзакцію: {r.text[:300]}", 422, "rejected")
         return r.text.strip()
