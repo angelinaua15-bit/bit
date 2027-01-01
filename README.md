@@ -108,22 +108,6 @@ BITCOIN_RPC_PASSWORD=довгий-випадковий-пароль
 
 Докази шифруються AES-256-GCM, кожен файл окремим ключем. База відхиляє зміни журналу аудиту, звітів і гешів доказів.
 
-## Перевірка
-
-```bash
-# модульні тести, зокрема офіційні вектори BIP 322
-cd backend && pip install -r requirements-dev.txt && pytest
-
-# жива перевірка mempool.space
-pytest -m live
-
-# повний стек зі справжнім Bitcoin Core у regtest
-cd .. && mkdir -p .regtest-backup && chmod 777 .regtest-backup
-docker compose -p lbr-test -f docker-compose.yml -f docker-compose.regtest.yml up -d --build --wait
-```
-
-Наскрізні тести (`pytest -m integration`) створюють справжні файли гаманців, підписують і надсилають транзакції в regtest. GitHub Actions виконує все це на кожен push.
-
 ## Обмеження
 
 - Мультипідпис, P2WSH і скриптові шляхи Taproot: дослідження працює, але доказ володіння й підготовка переказу недоступні.

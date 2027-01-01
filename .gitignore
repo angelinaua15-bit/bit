@@ -6,9 +6,6 @@ next-env.d.ts
 *.tsbuildinfo
 __pycache__/
 .venv/
-.pytest_cache/
-.ruff_cache/
-.regtest-backup/
 evidence-inbox/*
 !evidence-inbox/.gitkeep
 *.dat

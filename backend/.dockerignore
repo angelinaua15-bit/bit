@@ -1,6 +1,3 @@
 __pycache__
 .venv
-tests
-.pytest_cache
-.ruff_cache
 .env
