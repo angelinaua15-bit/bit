@@ -63,6 +63,8 @@ class Result(dict):
     pass
 
 
+# Саме приватний ключ на місці ключа: літери "prv" можуть випадково трапитися і всередині публічного.
+_PRIVATE = re.compile(r"(?<![0-9A-Za-z])[xyztuv]prv[1-9A-HJ-NP-Za-km-z]{100,}")
 _KEY_EXPR = re.compile(r"([xt]pub[1-9A-HJ-NP-Za-km-z]+)((?:/\d+['h])+)")
 
 
@@ -154,7 +156,7 @@ def _core_records(records, network: str, sqlite: bool) -> dict:
                 v = BytesIO(value)
                 text = _string(v).decode()
                 created, nxt, start, end = struct.unpack("<Qiii", v.read(20))
-                if "prv" not in text:
+                if not _PRIVATE.search(text):
                     descriptors[b.read(32)] = {"descriptor": text, "created": created, "next_index": nxt, "range": [start, end]}
                 if created > 1:
                     times.append(created)

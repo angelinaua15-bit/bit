@@ -187,7 +187,7 @@ def test_06_descriptor_wallet_and_files():
     assert w["format"] == "bitcoin_core_sqlite" and w["network"] == "regtest" and w["integrity"] == "ok"
     got = {a["address"] for a in w["addresses"]}
     assert S["miner"] in got and S["addr"]["p2tr"] in got
-    assert "prv" not in json.dumps(w) and not w["warnings"][1:], w["warnings"]
+    assert "tprv" not in json.dumps(w).replace("tpub", " ") and not w["warnings"][1:], w["warnings"]
     # Дескриптори з файлу мають збігатися з тими, які показує сам вузол.
     node = {d["desc"].split("#")[0] for d in rpc("listdescriptors", wallet=S["new"])["descriptors"]}
     assert {d["descriptor"] for d in w["details"]["descriptors"]} == node
